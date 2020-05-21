@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React from 'react'
 import {
   Stack,
   Heading,
@@ -6,52 +6,53 @@ import {
   Button,
   FormControl,
   FormLabel,
-  // FormErrorMessage
+  FormErrorMessage,
 } from '@chakra-ui/core'
+import { useFormik } from 'formik'
+import { useUserService } from './user.service'
 
-type SubmitPayload = {
-  email: string
-  password: string
-}
+const Login = () => {
+  const { onLogin, currentState } = useUserService()
 
-type LoginProps = {
-  onSubmit: ({ email, password }: SubmitPayload) => void
-}
-
-const Login = ({ onSubmit }: LoginProps) => {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    onSubmit({ email, password })
-    e.currentTarget.reset()
-    setEmail('')
-  }
+  const formik = useFormik({
+    initialValues: {
+      email: '',
+      password: '',
+    },
+    onSubmit: values => {
+      console.log({ values })
+      onLogin({ email: values.email, password: values.password })
+    },
+  })
 
   return (
     <Stack width="100%" maxWidth="md">
       <Heading textAlign="center">Login</Heading>
       <Stack mt={5} borderWidth="1px" rounded="md" py={3} px={5}>
-        <FormControl my={6} as="form" onSubmit={handleSubmit}>
+        <FormControl
+          my={6}
+          as="form"
+          isInvalid={Boolean(currentState.context.error)}
+          onSubmit={formik.handleSubmit}
+        >
           <FormLabel htmlFor="email">Email</FormLabel>
           <Input
             variant="flushed"
             type="email"
             id="email"
-            onChange={(e: any) => setEmail(e.target.value)}
-            value={email}
-            isRequired
+            onChange={formik.handleChange}
+            value={formik.values.email}
           />
           <FormLabel htmlFor="password">Password</FormLabel>
           <Input
             variant="flushed"
             type="password"
             id="password"
-            onChange={(e: any) => setPassword(e.target.value)}
-            value={password}
-            isRequired
+            onChange={formik.handleChange}
+            value={formik.values.password}
           />
+          <FormErrorMessage>{currentState.context.error}</FormErrorMessage>
+
           <Button variantColor="teal" mt={5} type="submit">
             Submit
           </Button>
